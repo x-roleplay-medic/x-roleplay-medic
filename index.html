@@ -1,273 +1,373 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X RolePlay | Medic</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XRP | X RolePlay Medic</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--red:#ff243f;--bg:#08090d;--panel:#14151d;--line:#343541}
 *{box-sizing:border-box}
-body{margin:0;background:#090b10;color:#fff;font-family:Tahoma,Arial,sans-serif}
-main{max-width:950px;margin:25px auto;padding:15px}
-header,.card{background:#151923;border:1px solid #303747;border-radius:15px;padding:20px;margin-bottom:15px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:23px;color:#ed4353;margin:0}
-h2{font-size:18px;color:#ff7180}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #343d50;background:#0c1018;color:white;font:inherit}
-button{background:#d93446;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#30394a}
-button.green{background:#16835e}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1}
+body{margin:0;background:radial-gradient(ellipse at top,#35101a 0,#111018 42%,#07080c 100%);color:#fff;font-family:Tahoma,Arial;min-height:100vh}
+main{max-width:1000px;margin:auto;padding:20px}
+header,.card{background:linear-gradient(145deg,#1b1b25,#101117);border:1px solid #ffffff18;border-radius:18px;padding:20px;margin-bottom:17px;box-shadow:0 12px 35px #0008}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 15px #ff243f}
+.brand span{color:var(--red)}
+.sub{font-size:12px;color:#aaa}
+h2{font-size:18px;color:#ff5267;margin-top:0}
+input{width:100%;padding:14px;margin:7px 0;background:#090a10;border:1px solid #343541;border-radius:11px;color:white;font:inherit;outline:none}
+input:focus{border-color:var(--red);box-shadow:0 0 12px #ff243f44}
+button{padding:13px 16px;border:1px solid #ff5267;border-radius:11px;background:linear-gradient(110deg,#a90020,#ff2947);color:white;font:inherit;font-weight:bold;cursor:pointer;box-shadow:0 5px 18px #ff243f30;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.2)}
+button.secondary{background:#242530;border-color:#414250;box-shadow:none}
+button.good{background:linear-gradient(110deg,#08754e,#12ad79);border:0}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}
+.grid button{width:100%}
 .hidden{display:none!important}
-.muted{color:#aab3c2;font-size:13px}
-.status{background:#202a38;padding:12px;border-radius:9px;margin:12px 0;white-space:pre-wrap}
-.code{font-size:30px;text-align:center;color:#ff697a;letter-spacing:5px;direction:ltr}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #343d50;text-align:right}
-.item{background:#202735;padding:13px;border-radius:10px;margin:10px 0}
-a{color:#ff8792}
+.muted{font-size:12px;color:#a6a7b3}
+.status{background:#0b0c12;border:1px solid #343541;border-radius:11px;padding:13px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code{font-size:34px;letter-spacing:7px;text-align:center;color:#ff5267;text-shadow:0 0 20px #ff243f;padding:15px}
+.item{background:#0b0c12;border:1px solid #30313e;border-radius:13px;padding:15px;margin:11px 0;overflow-wrap:anywhere}
+.item button{margin-top:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #343541;text-align:right}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div><h1>XR | X RolePlay</h1><div class="muted">سامانه فکشن Medic</div></div>
-<button id="logout" class="secondary hidden" style="width:auto">خروج</button>
+ <div>
+  <div class="brand"><span>XRP</span> | X ROLEPLAY</div>
+  <div class="sub">MEDIC FACTION MANAGEMENT SYSTEM</div>
+ </div>
+ <button id="logout" class="secondary hidden">خروج</button>
 </header>
 
-<section id="loginBox" class="card">
-<h2>ورود به حساب</h2>
-<input id="email" type="email" placeholder="ایمیل">
-<input id="password" type="password" placeholder="رمز عبور">
-<div class="row">
-<button id="login">ورود</button>
-<button id="register" class="secondary">ثبت‌نام بازیکن</button>
-</div>
-<div class="muted">حساب لیدر از قبل ساخته شده است. برای ورود از ایمیل و رمز حساب استفاده کن.</div>
+<section id="auth" class="card">
+ <h2>ورود به حساب کاربری</h2>
+ <input id="displayInput" placeholder="نام نمایشی (برای ثبت‌نام)">
+ <input id="usernameInput" placeholder="نام کاربری (برای ثبت‌نام)">
+ <input id="email" type="email" placeholder="ایمیل">
+ <input id="password" type="password" placeholder="رمز عبور">
+ <div class="grid">
+  <button id="login">ورود به حساب</button>
+  <button id="register" class="secondary">ساخت حساب بازیکن</button>
+ </div>
+ <div id="authMessage" class="status">اطلاعات حساب را وارد کن.</div>
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="card">
-<h2>اطلاعات حساب</h2>
-<div>نام نمایشی: <b id="displayName">-</b></div>
-<div>نام کاربری: <b id="username">-</b></div>
-<div>نقش: <b id="role">-</b></div>
-<div>ایمیل: <b id="userEmail">-</b></div>
-</div>
+ <div class="card">
+  <h2>پروفایل کاربری</h2>
+  <div class="grid">
+   <div>نام: <b id="displayName">-</b></div>
+   <div>نام کاربری: <b id="username">-</b></div>
+   <div>نقش: <b id="role">-</b></div>
+   <div>ایمیل: <b id="userEmail">-</b></div>
+  </div>
+ </div>
 
-<section id="playerPanel" class="card hidden">
-<h2>پنل بازیکن</h2>
-<div class="row">
-<button id="start">شروع شیفت</button>
-<button id="issue" class="secondary">دریافت کد ۱۰ دقیقه‌ای</button>
-<button id="stop" class="secondary">پایان شیفت</button>
-</div>
-<div id="playerStatus" class="status">برای شروع شیفت دکمه شروع را بزن.</div>
-<div id="codeBox" class="hidden">
-<h2>کد تأیید</h2>
-<div id="code" class="code"></div>
-<div class="muted" id="deadline"></div>
-<input type="file" id="photo" accept="image/*">
-<button id="upload">ارسال مدرک</button>
-</div>
-<h2>سوابق مدارک</h2>
-<div id="myEvidence"></div>
-</section>
+ <section id="playerPanel" class="card hidden">
+  <h2>پنل بازیکن Medic</h2>
+  <div class="grid">
+   <button id="start">شروع شیفت</button>
+   <button id="newCode" class="secondary">دریافت کد جدید</button>
+   <button id="stop" class="secondary">پایان شیفت</button>
+  </div>
+  <div id="playerMessage" class="status">برای شروع فعالیت، شروع شیفت را بزن.</div>
+  <div id="codeArea" class="hidden">
+   <div class="muted">کد را در چت بازی وارد کن و تصویر مدرک را تا ۵ دقیقه ارسال کن.</div>
+   <div id="verificationCode" class="code"></div>
+   <div id="deadline" class="muted"></div>
+   <input type="file" id="proof" accept="image/*">
+   <button id="upload">ارسال تصویر مدرک</button>
+  </div>
+  <h2>مدارک ثبت‌شده من</h2>
+  <div id="myEvidence"></div>
+ </section>
 
-<section id="leaderPanel" class="card hidden">
-<h2>پنل لیدر</h2>
-<button id="refresh" class="secondary">به‌روزرسانی</button>
-<div id="leaderStatus" class="status">مدارک بازیکنان در این بخش نمایش داده می‌شود.</div>
-<div id="evidenceList"></div>
-<h2>رتبه‌بندی بازیکنان</h2>
-<div id="ranking"></div>
-<h2>گزارش هفتگی</h2>
-<div id="weekly"></div>
+ <section id="leaderPanel" class="card hidden">
+  <h2>پنل مدیریت لیدر</h2>
+  <button id="refresh" class="secondary">به‌روزرسانی اطلاعات</button>
+  <div id="leaderMessage" class="status">اطلاعات در انتظار دریافت است.</div>
+  <h2>بررسی مدارک بازیکنان</h2>
+  <div id="evidenceList"></div>
+  <h2>رتبه‌بندی بازیکنان</h2>
+  <div id="ranking"></div>
+  <h2>گزارش هفتگی</h2>
+  <div id="weekly" class="status"></div>
+ </section>
 </section>
-</section>
+<footer>XRP ROLEPLAY · MEDIC FACTION</footer>
 </main>
 
 <script>
-const URL='https://xkrbvtbgaljlplxghmor.supabase.co';
-const KEY='sb_publishable_FooWZB0X4d7RH9mg0NvZHA_cM9zAF8J';
-const db=window.supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);
-let user=null,profile=null,currentEvidence=null;
+const SUPABASE_URL='https://xkrbvtbgaljlplxghmor.supabase.co';
+const SUPABASE_KEY='sb_publishable_FooWZB0X4d7RH9mg0NvZHA_cM9zAF8J';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function show(id,on=true){$(id).classList.toggle('hidden',!on)}
-function message(id,text){$(id).textContent=text}
-function duration(n){
- n=Number(n||0);
+const el=id=>document.getElementById(id);
+let currentUser=null,currentProfile=null,currentEvidenceId=null;
+
+function show(id,on){el(id).classList.toggle('hidden',!on)}
+function say(id,text,error=false){
+ el(id).textContent=text;
+ el(id).style.borderColor=error?'#ff243f':'#343541';
+}
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+function fmt(seconds){
+ const n=Math.max(0,Number(seconds)||0);
  return Math.floor(n/3600)+' ساعت و '+Math.floor(n%3600/60)+' دقیقه';
 }
-function safe(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 
-async function load(){
- const {data:{session}}=await db.auth.getSession();
- user=session?.user;
- if(!user){show('loginBox');show('dashboard',false);show('logout',false);return}
- const {data:p,error}=await db.from('profiles').select('*').eq('id',user.id).single();
- if(error){alert(error.message);return}
- profile=p;
- show('loginBox',false);show('dashboard');show('logout');
- $('displayName').textContent=p.display_name||'-';
- $('username').textContent=p.username||'-';
- $('role').textContent=p.role==='leader'?'لیدر':'بازیکن';
- $('userEmail').textContent=user.email;
- show('playerPanel',p.role==='player');
- show('leaderPanel',p.role==='leader');
- if(p.role==='player')loadMyEvidence();
-}
+async function loadApp(){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError){say('authMessage',sessionError.message,true);return}
+ currentUser=session?.user||null;
 
-$('login').onclick=async()=>{
- const {error}=await db.auth.signInWithPassword({
-  email:$('email').value.trim(),password:$('password').value
- });
- if(error)alert(error.message);else load();
-};
-
-$('register').onclick=async()=>{
- const email=$('email').value.trim(),password=$('password').value;
- if(password.length<8){alert('رمز باید حداقل ۸ کاراکتر باشد.');return}
- const {error}=await db.auth.signUp({
-  email,password,
-  options:{data:{display_name:email.split('@')[0]}}
- });
- if(error)alert(error.message);
- else alert('ثبت‌نام انجام شد. در صورت نیاز ایمیل را تأیید کن.');
-};
-
-$('logout').onclick=async()=>{await db.auth.signOut();load()};
-
-$('start').onclick=async()=>{
- const {data,error}=await db.rpc('medic_start_session');
- if(error)message('playerStatus',error.message);
- else message('playerStatus','شیفت شروع شد. برای دریافت کد اقدام کن.');
-};
-
-$('issue').onclick=async()=>{
- const {data,error}=await db.rpc('medic_issue_code');
- if(error){message('playerStatus',error.message);return}
- if(data.status==='issued'){
-  currentEvidence=data.evidence_id;
-  $('code').textContent=data.code;
-  $('deadline').textContent='مهلت آپلود: '+new Date(data.deadline).toLocaleTimeString('fa-IR');
-  show('codeBox');
-  message('playerStatus','کد صادر شد. آن را در چت بازی وارد کن و مدرک را ارسال کن.');
- }else if(data.status==='wait'){
-  message('playerStatus','برای کد بعدی '+data.seconds_remaining+' ثانیه صبر کن.');
- }else if(data.status==='waiting_for_upload'){
-  message('playerStatus','ابتدا مدرک کد قبلی را ارسال کن.');
- }else if(data.status==='expired'){
-  message('playerStatus','مهلت ارسال تمام شد و شیفت بسته شد.');
-  show('codeBox',false);
+ if(!currentUser){
+  show('auth',true);show('dashboard',false);show('logout',false);
+  return;
  }
-};
 
-$('upload').onclick=async()=>{
- const file=$('photo').files[0];
- if(!file||!currentEvidence){message('playerStatus','کد و تصویر را انتخاب کن.');return}
- if(!file.type.startsWith('image/')){message('playerStatus','فقط تصویر مجاز است.');return}
- const {data:{user:u}}=await db.auth.getUser();
- const {data:s,error:sessionError}=await db.from('sessions')
-  .select('id').eq('player_id',u.id).eq('status','active')
-  .order('started_at',{ascending:false}).limit(1).maybeSingle();
- if(sessionError||!s){message('playerStatus','شیفت فعال پیدا نشد.');return}
- const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
- const path=`${u.id}/${s.id}/${currentEvidence}-${Date.now()}.${ext}`;
- const up=await db.storage.from('medic-evidence').upload(path,file,{contentType:file.type});
- if(up.error){message('playerStatus','خطای آپلود: '+up.error.message);return}
- const result=await db.rpc('medic_submit_evidence',{
-  p_evidence_id:currentEvidence,p_storage_path:path
- });
- if(result.error){message('playerStatus','خطای ثبت مدرک: '+result.error.message);return}
- message('playerStatus','مدرک ارسال شد و در انتظار بررسی لیدر است.');
- currentEvidence=null;show('codeBox',false);$('photo').value='';
- loadMyEvidence();
-};
+ const {data,error}=await db.from('profiles')
+  .select('id,username,display_name,role')
+  .eq('id',currentUser.id).single();
 
-$('stop').onclick=async()=>{
- const {error}=await db.rpc('medic_stop_session');
- message('playerStatus',error?error.message:'شیفت پایان یافت.');
-};
+ if(error){say('authMessage','خطای پروفایل: '+error.message,true);return}
+ currentProfile=data;
 
-async function loadMyEvidence(){
- const {data,error}=await db.from('evidence')
- .select('verification_code,issued_at,uploaded_at,status,approved_seconds')
- .eq('player_id',user.id).order('issued_at',{ascending:false}).limit(30);
- if(error){$('myEvidence').textContent=error.message;return}
- $('myEvidence').innerHTML=data.map(x=>`
- <div class="item">کد: ${safe(x.verification_code)} |
- وضعیت: ${safe(x.status)} |
- زمان تأیید: ${duration(x.approved_seconds)}</div>`).join('')||'مدرکی ثبت نشده است.';
+ show('auth',false);show('dashboard',true);show('logout',true);
+ el('displayName').textContent=data.display_name||'-';
+ el('username').textContent=data.username||'-';
+ el('role').textContent=data.role==='leader'?'لیدر':'بازیکن';
+ el('userEmail').textContent=currentUser.email||'-';
+
+ show('playerPanel',data.role==='player');
+ show('leaderPanel',data.role==='leader');
+
+ if(data.role==='player') await loadMine();
+ if(data.role==='leader') await loadLeader();
 }
 
-$('refresh').onclick=loadLeader;
+el('login').addEventListener('click',async()=>{
+ const email=el('email').value.trim();
+ const password=el('password').value;
+ if(!email||!password){say('authMessage','ایمیل و رمز عبور را وارد کن.',true);return}
+ el('login').disabled=true;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ el('login').disabled=false;
+ if(error){say('authMessage',error.message,true);return}
+ await loadApp();
+});
+
+el('register').addEventListener('click',async()=>{
+ const email=el('email').value.trim();
+ const password=el('password').value;
+ const username=el('usernameInput').value.trim();
+ const display=el('displayInput').value.trim();
+
+ if(!email||!password||!username||!display){
+  say('authMessage','همه فیلدهای ثبت‌نام را پر کن.',true);return;
+ }
+ if(password.length<8){say('authMessage','رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return}
+
+ el('register').disabled=true;
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username:username,display_name:display}}
+ });
+ el('register').disabled=false;
+
+ if(error){say('authMessage',error.message,true);return}
+ say('authMessage',data.session?'ثبت‌نام انجام شد.':'ثبت‌نام انجام شد؛ اگر تأیید ایمیل فعال است ایمیلت را بررسی کن.');
+ if(data.session) await loadApp();
+});
+
+el('logout').addEventListener('click',async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ await loadApp();
+});
+
+el('start').addEventListener('click',async()=>{
+ const {data,error}=await db.rpc('medic_start_session');
+ if(error){say('playerMessage',error.message,true);return}
+ say('playerMessage','شیفت شروع شد. اکنون کد دریافت کن.');
+});
+
+el('newCode').addEventListener('click',async()=>{
+ const {data,error}=await db.rpc('medic_issue_code');
+ if(error){say('playerMessage',error.message,true);return}
+ if(data.status==='issued'){
+  currentEvidenceId=data.evidence_id;
+  el('verificationCode').textContent=data.code;
+  el('deadline').textContent=data.deadline
+   ?'مهلت ارسال: '+new Date(data.deadline).toLocaleTimeString('fa-IR')
+   :'مهلت ارسال: ۵ دقیقه';
+  show('codeArea',true);
+  say('playerMessage','کد جدید صادر شد.');
+ }else if(data.status==='wait'){
+  say('playerMessage','برای کد بعدی '+(data.seconds_remaining||'')+' ثانیه صبر کن.');
+ }else if(data.status==='waiting_for_upload'){
+  say('playerMessage','ابتدا مدرک کد قبلی را ارسال کن.',true);
+ }else{
+  show('codeArea',false);
+  say('playerMessage','شیفت متوقف شده یا مهلت ارسال مدرک تمام شده است.',true);
+ }
+});
+
+el('upload').addEventListener('click',async()=>{
+ const file=el('proof').files[0];
+ if(!file||!currentEvidenceId){say('playerMessage','ابتدا کد دریافت کن و تصویر انتخاب کن.',true);return}
+ if(!file.type.startsWith('image/')){say('playerMessage','فقط فایل تصویری مجاز است.',true);return}
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){say('playerMessage','نشست کاربری معتبر نیست.',true);return}
+
+ const {data:session,error:sessionError}=await db.from('sessions')
+  .select('id').eq('player_id',user.id).eq('status','active')
+  .order('started_at',{ascending:false}).limit(1).maybeSingle();
+
+ if(sessionError||!session){say('playerMessage','شیفت فعال پیدا نشد.',true);return}
+
+ const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');
+ const path=user.id+'/'+session.id+'/'+currentEvidenceId+'-'+Date.now()+'.'+ext;
+
+ const {error:uploadError}=await db.storage.from('medic-evidence')
+  .upload(path,file,{contentType:file.type});
+
+ if(uploadError){say('playerMessage','خطای آپلود: '+uploadError.message,true);return}
+
+ const {error:submitError}=await db.rpc('medic_submit_evidence',{
+  p_evidence_id:currentEvidenceId,p_storage_path:path
+ });
+
+ if(submitError){say('playerMessage','خطای ثبت مدرک: '+submitError.message,true);return}
+
+ currentEvidenceId=null;
+ show('codeArea',false);
+ el('proof').value='';
+ say('playerMessage','مدرک ارسال شد و منتظر بررسی لیدر است.');
+ await loadMine();
+});
+
+el('stop').addEventListener('click',async()=>{
+ const {error}=await db.rpc('medic_stop_session');
+ say('playerMessage',error?error.message:'شیفت پایان یافت.',!!error);
+});
+
+async function loadMine(){
+ const {data,error}=await db.from('evidence').select('*')
+  .eq('player_id',currentUser.id).order('issued_at',{ascending:false}).limit(40);
+
+ if(error){el('myEvidence').textContent=error.message;return}
+ el('myEvidence').innerHTML=(data||[]).map(x=>
+  '<div class="item"><b>کد: '+esc(x.verification_code)+'</b><br>'+
+  'وضعیت: '+esc(x.status)+'<br>زمان تأیید: '+fmt(x.approved_seconds)+'</div>'
+ ).join('')||'هنوز مدرکی ثبت نشده است.';
+}
+
+el('refresh').addEventListener('click',loadLeader);
 
 async function loadLeader(){
- message('leaderStatus','در حال دریافت اطلاعات...');
+ say('leaderMessage','در حال دریافت اطلاعات...');
  const {data:ev,error}=await db.from('evidence').select('*')
- .order('issued_at',{ascending:false}).limit(100);
- if(error){message('leaderStatus',error.message);return}
- const ids=[...new Set(ev.map(x=>x.player_id))];
- let names={};
+  .order('issued_at',{ascending:false}).limit(100);
+
+ if(error){say('leaderMessage',error.message,true);return}
+
+ const ids=[...new Set((ev||[]).map(x=>x.player_id))];
+ const names={};
+
  if(ids.length){
-  const {data:p,error:pe}=await db.from('profiles')
+  const {data:profiles,error:profileError}=await db.from('profiles')
    .select('id,username,display_name').in('id',ids);
-  if(pe){message('leaderStatus',pe.message);return}
-  p.forEach(x=>names[x.id]=x.display_name||x.username||x.id);
+  if(profileError){say('leaderMessage',profileError.message,true);return}
+  (profiles||[]).forEach(p=>names[p.id]=p.display_name||p.username||p.id);
  }
- $('evidenceList').innerHTML=ev.map(x=>`
- <div class="item">
- <b>${safe(names[x.player_id]||x.player_id)}</b><br>
- کد: ${safe(x.verification_code)}<br>
- زمان صدور: ${new Date(x.issued_at).toLocaleString('fa-IR')}<br>
- زمان آپلود: ${x.uploaded_at?new Date(x.uploaded_at).toLocaleString('fa-IR'):'آپلود نشده'}<br>
- وضعیت: ${safe(x.status)}<br>
- ${x.storage_path?`<button class="secondary" onclick="proof('${safe(x.storage_path)}')">مشاهده مدرک</button>`:''}
- ${x.status==='pending'&&x.uploaded_at?`
- <div class="row">
- <button class="green" onclick="review('${x.id}','approved')">تأیید</button>
- <button class="secondary" onclick="review('${x.id}','rejected')">رد</button>
- </div>`:''}
- </div>`).join('')||'مدرکی وجود ندارد.';
- message('leaderStatus',ev.length+' مدرک دریافت شد.');
 
- const sums={};
- ev.filter(x=>x.status==='approved').forEach(x=>{
-  sums[x.player_id]=(sums[x.player_id]||0)+Number(x.approved_seconds||0);
+ const list=el('evidenceList');
+ list.innerHTML='';
+
+ (ev||[]).forEach(x=>{
+  const item=document.createElement('div');
+  item.className='item';
+  item.innerHTML=
+   '<b>'+esc(names[x.player_id]||x.player_id)+'</b>'+
+   '<div class="muted">کد: '+esc(x.verification_code)+'</div>'+
+   '<div class="muted">صدور: '+(x.issued_at?new Date(x.issued_at).toLocaleString('fa-IR'):'-')+'</div>'+
+   '<div class="muted">آپلود: '+(x.uploaded_at?new Date(x.uploaded_at).toLocaleString('fa-IR'):'انجام نشده')+'</div>'+
+   '<div>وضعیت: '+esc(x.status)+' · زمان تأیید: '+fmt(x.approved_seconds)+'</div>';
+
+  if(x.storage_path){
+   const view=document.createElement('button');
+   view.className='secondary';
+   view.textContent='مشاهده تصویر';
+   view.addEventListener('click',()=>proofView(x.storage_path));
+   item.appendChild(view);
+  }
+
+  if(x.status==='pending'&&x.uploaded_at){
+   const row=document.createElement('div');
+   row.className='grid';
+   const yes=document.createElement('button');
+   yes.className='good';yes.textContent='تأیید مدرک';
+   yes.addEventListener('click',()=>review(x.id,'approved'));
+   const no=document.createElement('button');
+   no.className='secondary';no.textContent='رد مدرک';
+   no.addEventListener('click',()=>review(x.id,'rejected'));
+   row.append(yes,no);item.appendChild(row);
+  }
+  list.appendChild(item);
  });
- const sorted=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
- $('ranking').innerHTML=sorted.map(([id,n],i)=>`
- <div class="item">${i+1}. ${safe(names[id]||id)} — ${duration(n)}</div>`).join('')||'هنوز زمان تأییدشده‌ای وجود ندارد.';
 
- const since=Date.now()-7*86400000;
- const weekly=ev.filter(x=>x.status==='approved'&&new Date(x.issued_at).getTime()>=since);
- const total=weekly.reduce((a,x)=>a+Number(x.approved_seconds||0),0);
- $('weekly').textContent='مدارک تأییدشده هفت روز اخیر: '+weekly.length+
- ' | زمان تأییدشده: '+duration(total);
+ if(!ev.length)list.textContent='مدرکی ثبت نشده است.';
+ say('leaderMessage',ev.length+' مدرک دریافت شد.');
+
+ const totals={};
+ ev.filter(x=>x.status==='approved').forEach(x=>{
+  totals[x.player_id]=(totals[x.player_id]||0)+Number(x.approved_seconds||0);
+ });
+
+ const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+ el('ranking').innerHTML=sorted.map((x,i)=>
+  '<div class="item">رتبه '+(i+1)+' · '+esc(names[x[0]]||x[0])+' · '+fmt(x[1])+'</div>'
+ ).join('')||'زمان تأییدشده‌ای وجود ندارد.';
+
+ const weekStart=Date.now()-7*86400000;
+ const recent=ev.filter(x=>x.status==='approved'&&
+  new Date(x.reviewed_at||x.uploaded_at||x.issued_at).getTime()>=weekStart);
+ const weeklySeconds=recent.reduce((sum,x)=>sum+Number(x.approved_seconds||0),0);
+ el('weekly').textContent='مدارک تأییدشده در ۷ روز اخیر: '+recent.length+
+  ' | مجموع زمان تأییدشده: '+fmt(weeklySeconds);
 }
 
-window.proof=async path=>{
+async function proofView(path){
  const {data,error}=await db.storage.from('medic-evidence').createSignedUrl(path,120);
- if(error)alert(error.message);else window.open(data.signedUrl,'_blank');
-};
+ if(error){alert(error.message);return}
+ window.open(data.signedUrl,'_blank','noopener');
+}
 
-window.review=async(id,decision)=>{
- let reason=null;
- if(decision==='rejected')reason=prompt('دلیل رد مدرک:')||'مدرک تأیید نشد';
+async function review(id,decision){
+ const reason=decision==='rejected'?(prompt('دلیل رد مدرک:')||'مدرک تأیید نشد'):null;
  const {error}=await db.rpc('medic_review_evidence',{
   p_evidence_id:id,p_decision:decision,p_reason:reason
  });
- if(error)alert(error.message);else loadLeader();
-};
+ if(error){alert(error.message);return}
+ await loadLeader();
+}
 
-db.auth.onAuthStateChange(()=>setTimeout(load,0));
-load();
+db.auth.onAuthStateChange(()=>setTimeout(loadApp,0));
+loadApp();
 </script>
 </body>
 </html>
